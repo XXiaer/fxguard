@@ -1,0 +1,36 @@
+# 本地凭据，绝不提交
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+
+# 依赖与运行时产物
+node_modules/
+*.log
+app/test/report.json
+releases/
+
+# 本地调试、运维与视觉中间产物
+_preview/
+_tmp_ops/
+_video/
+_brand/
+.hallmark/
+app/.hallmark/
+
+# 赛事提交包、打包压缩包与报名表脚本
+submission/
+*.zip
+deploy/*.tar.gz
+deploy/*.tgz
+tools/fill_form.py
+tools/build_ppt.py
+
+# 内部排期、脚本与运维IP流水记录（不入开源库）
+docs/06-排期与预案B.md
+docs/07-D1D14任务清单.md
+docs/09-三分钟演示脚本.md
+docs/11-金币入海分镜.md
+docs/14-上线记录-20261117.md

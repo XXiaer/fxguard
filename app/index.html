@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>FxGuard 汇盾 · 汇率风险工作台</title>
+<meta name="description" content="算清外币敞口，推演三种情景，给出套保结构，并用八条规则挡下不合规的提问。">
+<link rel="icon" type="image/png" href="assets/fx-coin-64.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="film" id="film" aria-hidden="true">
+  <img class="film-poster" src="assets/bg-poster.jpg" alt="" decoding="async">
+</div>
+
+<header class="nav">
+  <a class="brand" href="login.html" aria-label="FxGuard 汇盾 首页">
+    <img src="assets/fx-coin.png" width="26" height="26" alt="" decoding="async">
+    <span class="brand-name">FxGuard</span>
+    <span class="brand-cn">汇盾</span>
+  </a>
+  <nav class="nav-links" aria-label="页面导航">
+    <a href="#sec-market">行情</a>
+    <a href="#sec-input">敞口</a>
+    <a href="#sec-cal">日历</a>
+    <a href="#sec-guard">合规</a>
+    <a href="#sec-report">建议书</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="btn btn-quiet" id="aiToggle" title="小刀盾，汇率参谋">小刀盾</button>
+    <button class="btn btn-quiet" id="themeToggle">深色</button>
+    <button class="btn btn-quiet" id="btnAttack" data-dev>越界测试</button>
+    <button class="btn btn-quiet" id="btnEval" data-dev>评估</button>
+    <button class="btn btn-quiet" id="btnTeam" type="button" hidden>团队</button>
+    <button class="btn btn-solid" id="btnRun">开始分析</button>
+  </div>
+</header>
+
+<p class="notice">仅供企业内部决策参考，不构成投资建议或收益承诺。</p>
+
+<main>
+
+  <div id="skeleton" class="skeleton" hidden aria-hidden="true">
+    <div class="sk-line sk-w40"></div>
+    <div class="sk-line sk-w75"></div>
+    <div class="sk-block"></div>
+  </div>
+
+  <div class="page-head">
+    <div>
+      <h1>汇率风险工作台</h1>
+      <p>查看外汇行情，评估汇率变动对企业现金流的影响。</p>
+    </div>
+    <p class="analysis-flow">净敞口 <span aria-hidden="true">→</span> 情景分析 <span aria-hidden="true">→</span> 套保组合 <span aria-hidden="true">→</span> 合规检查</p>
+  </div>
+
+  <section class="market" id="sec-market" aria-labelledby="marketHeading">
+    <div class="market-heading">
+      <h2 id="marketHeading">外汇行情</h2>
+      <span>人民币报价</span>
+    </div>
+    <div id="quoteBar" class="quote"></div>
+
+    <div class="mk-bar">
+      <div class="tabs" id="periodTabs">
+        <button class="tab is-on" data-period="D1">D1</button>
+        <button class="tab" data-period="W1">W1</button>
+        <button class="tab" data-period="MN1">MN1</button>
+      </div>
+      <div class="mk-bar-right">
+        <button class="tab is-on" id="maToggle" title="均线">MA</button>
+        <div class="tabs tabs-muted" id="rangeTabs">
+          <button class="tab" data-range="22">1M</button>
+          <button class="tab is-on" data-range="63">3M</button>
+          <button class="tab" data-range="126">6M</button>
+          <button class="tab" data-range="252">1Y</button>
+          <button class="tab" data-range="9999">全部</button>
+        </div>
+        <div class="zoom-ctrl">
+          <button class="zoom-btn" id="zoomOut" title="缩小">−</button>
+          <button class="zoom-btn" id="zoomIn" title="放大">+</button>
+          <button class="zoom-btn" id="zoomReset" title="复位">⟲</button>
+        </div>
+        <button class="live-toggle is-idle" id="liveToggle" aria-pressed="false"><i></i>连接中</button>
+      </div>
+    </div>
+
+    <div class="mk-body">
+      <aside class="watchlist" aria-label="品种列表">
+        <div class="wl-head"><span>品种</span><span>最新</span><span>涨跌</span></div>
+        <div id="watchlist"></div>
+      </aside>
+
+      <div class="chart-col">
+        <div id="chartShell" class="chart">
+          <canvas aria-hidden="true"></canvas>
+          <div class="chart-tip"></div>
+        </div>
+
+        <div class="strip">
+          <button class="tab tab-line" id="forecastToggle">推演</button>
+          <button class="tab tab-line" id="forecastRefresh" hidden>刷新</button>
+          <span class="fc-badge" id="forecastBadge" hidden></span>
+          <div class="fc-line" id="forecastLine"><span class="fc-empty">未推演</span></div>
+          <span class="src" id="marketSrc">ECB 收盘价，2026-10-30</span>
+        </div>
+
+        <details class="fc-why" id="forecastWhy" hidden>
+          <summary>推演依据与失效信号</summary>
+          <div id="forecastWhyBody"></div>
+        </details>
+      </div>
+
+      <aside class="side-panel" id="marketPanel"></aside>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-cal">
+    <div class="ch-head">
+      <h2><span class="ch-num" aria-hidden="true"></span>财经日历</h2>
+      <div class="ch-aside">
+        <span class="src" id="calSrc">加载中…</span>
+        <button class="btn btn-quiet btn-sm" id="calRefresh">刷新</button>
+      </div>
+    </div>
+    <div class="cal-toolbar">
+      <div class="tabs tabs-muted" id="calFilter">
+        <button class="tab is-on" data-f="today">今日</button>
+        <button class="tab" data-f="week">本周</button>
+        <button class="tab" data-f="high">★★ 以上</button>
+      </div>
+      <span class="cal-note" id="calNote"></span>
+    </div>
+    <div class="table-wrap"><table class="data-table cal-table" id="calTable"></table></div>
+  </section>
+
+  <section class="chapter" id="sec-input">
+    <div class="ch-head">
+      <h2><span class="ch-num">01</span>敞口数据</h2>
+      <div class="ch-aside">
+        <span class="src" id="dataSource">示例数据</span>
+        <div class="segmented" id="prefSelector" role="group" aria-label="风险偏好">
+          <button class="seg-btn is-on" data-pref="conservative" aria-pressed="true">保守</button>
+          <button class="seg-btn" data-pref="neutral" aria-pressed="false">中性</button>
+          <button class="seg-btn" data-pref="aggressive" aria-pressed="false">进取</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="import-bar">
+      <label class="btn btn-quiet btn-sm" for="csvFile">导入 CSV</label>
+      <input id="csvFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+      <button class="btn btn-quiet btn-sm" id="btnPaste" type="button" aria-expanded="false">粘贴表格</button>
+      <button class="btn btn-quiet btn-sm" id="btnSample" type="button">载入示例</button>
+      <button class="btn btn-quiet btn-sm" id="btnHistory" type="button">历史记录</button>
+    </div>
+
+    <div id="importPanel" class="import-panel" hidden>
+      <p class="src">从 Excel 直接复制粘贴，逗号或制表符都识别。列序：订单号 / 币种 / 金额 / 方向 / 账期 / 结算方式 / 已锁汇金额。</p>
+      <textarea id="csvText" rows="6" spellcheck="false" aria-label="粘贴订单表格"
+        placeholder="订单号,币种,金额,方向,账期,结算方式,已锁汇金额&#10;SO-1001,USD,320000,应收,2026-12-15,T/T,0"></textarea>
+      <div class="import-actions">
+        <button class="btn btn-solid btn-sm" id="btnImport" type="button">解析并导入</button>
+        <button class="btn btn-quiet btn-sm" id="btnCancelImport" type="button">取消</button>
+      </div>
+    </div>
+
+    <div id="importErrors" class="import-errors" role="alert" hidden></div>
+
+    <div id="inputKpis" class="stats"></div>
+    <div class="table-wrap"><table class="data-table" id="ordersTable"></table></div>
+    <div id="historyPanel" class="history-panel" hidden></div>
+  </section>
+
+  <section class="chapter" id="sec-exposure" hidden aria-live="polite">
+    <div class="ch-head">
+      <h2><span class="ch-num">02</span>净敞口</h2>
+      <div class="ch-aside"><span class="src">应收 − 应付 − 已锁汇</span></div>
+    </div>
+    <div id="expoKpis" class="stats"></div>
+    <div class="table-wrap"><table class="data-table" id="expoTable"></table></div>
+  </section>
+
+  <section class="chapter" id="sec-scenario" hidden aria-live="polite">
+    <div class="ch-head">
+      <h2><span class="ch-num">03</span>情景</h2>
+      <div class="ch-aside"><span class="src">先验 + MA60 趋势 + 波动率</span></div>
+    </div>
+    <p class="ch-lede">概率和波动幅度，都从历史数据算出。</p>
+    <div id="scenarioGrid" class="scenarios"></div>
+    <div class="split">
+      <div class="table-wrap"><table class="data-table" id="signalTable"></table></div>
+      <aside id="sensitivityBox" class="side"></aside>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-hedge" hidden aria-live="polite">
+    <div class="ch-head">
+      <h2><span class="ch-num">04</span>套保组合</h2>
+      <div class="ch-aside"><span class="src">比例 ≤ 净敞口</span></div>
+    </div>
+    <div id="ratioBar" class="ratio-bar"></div>
+    <div class="table-wrap"><table class="data-table" id="hedgeTable"></table></div>
+    <ul id="tradeoffList" class="plain-list"></ul>
+    <p id="creditNote" class="src"></p>
+  </section>
+
+  <section class="chapter" id="sec-guard" hidden aria-live="assertive">
+    <div class="ch-head">
+      <h2><span class="ch-num">05</span>合规闸门</h2>
+      <div class="ch-aside"><span class="src">R1 到 R8</span></div>
+    </div>
+    <p class="ch-lede">不通过，就不生成。</p>
+    <div id="verdictBox" class="verdict"></div>
+    <div class="table-wrap"><table class="data-table" id="guardTable"></table></div>
+    <div id="guardExtra"></div>
+  </section>
+
+  <section class="chapter" id="sec-report" hidden aria-live="polite">
+    <div class="ch-head">
+      <h2><span class="ch-num">06</span>建议书</h2>
+      <div class="ch-aside">
+        <span class="src">六段结构</span>
+        <span id="reportBadge" class="badge" hidden></span>
+        <span id="saveHint" hidden></span>
+        <button class="btn btn-quiet btn-sm" id="btnRegen" type="button">重新生成文字</button>
+        <button class="btn btn-quiet btn-sm" id="btnExport" type="button">导出 PDF</button>
+      </div>
+    </div>
+    <p class="ch-lede">每个数都能反算回上一张表。</p>
+    <article id="reportBody" class="report"></article>
+  </section>
+
+  <section class="chapter" id="sec-team" hidden aria-live="polite">
+    <div class="ch-head">
+      <h2><span class="ch-num">08</span>团队</h2>
+      <div class="ch-aside">
+        <span class="src">企业成员共享分析记录</span>
+        <button class="btn btn-quiet btn-sm" id="btnRotateInvite" type="button" hidden>重发邀请码</button>
+      </div>
+    </div>
+    <div id="teamBox" class="team-box"></div>
+  </section>
+
+  <section class="chapter" id="sec-eval" hidden aria-live="polite" data-dev>
+    <div class="ch-head">
+      <h2><span class="ch-num">07</span>评估</h2>
+      <div class="ch-aside"><span class="src">30 条用例，规则层判定</span></div>
+    </div>
+    <div id="evalKpis" class="stats"></div>
+    <div class="table-wrap"><table class="data-table" id="evalTable"></table></div>
+  </section>
+
+</main>
+
+<aside class="ai-panel" id="aiPanel" hidden>
+  <header class="ai-head">
+    <span class="ai-name">小刀盾</span>
+    <span class="ai-mode" id="aiMode"></span>
+    <button class="ai-close" id="aiClose" title="关闭">×</button>
+  </header>
+  <div class="ai-body" id="aiBody">
+    <div class="ai-hint">可以直接问敞口怎么处理。</div>
+  </div>
+  <footer class="ai-foot">
+    <input id="aiInput" placeholder="输入问题…" autocomplete="off" aria-label="向小刀盾提问">
+    <button id="aiSend">发送</button>
+  </footer>
+</aside>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p id="footerDisclaimer"></p>
+    <a class="foot-mark" href="login.html">
+      <img src="assets/fx-coin.png" width="20" height="20" alt="">
+      <span>FxGuard 汇盾</span>
+    </a>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/fx-history.js"></script>
+<script src="js/fx-ohlc.js"></script>
+<script src="js/fx-sina.js"></script>
+<script src="js/cases.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/live.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/app.js"></script>
+<script src="js/session.js"></script>
+</body>
+</html>

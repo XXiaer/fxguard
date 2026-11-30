@@ -1,0 +1,35 @@
+{
+  "name": "fxguard",
+  "version": "3.1.0",
+  "description": "FxGuard 汇盾 - 中小企业汇率风险中性管理智能体系统",
+  "main": "server.js",
+  "license": "MIT",
+  "author": "XXiaer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/XXiaer/fxguard.git"
+  },
+  "keywords": [
+    "fx-risk",
+    "hedging",
+    "ai-agent",
+    "guardrails",
+    "hallucination-mitigation",
+    "deepseek",
+    "nodejs"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "preview": "node -e \"process.env.REQUIRE_DB='0';require('./server.js').start()\"",
+    "test": "node app/test/verify.js && node app/test/smoke.js && node app/test/security.js && node app/test/report.js && node app/test/calendar.js && node app/test/chart-multi.js && node app/test/check-ids.js && node app/test/css-guard.js && node app/test/demo-mode.js && node app/test/preview.js",
+    "test:db": "node app/test/migrate.js && node app/test/api.js",
+    "test:all": "npm test && npm run test:db",
+    "check": "node --check server.js && node --check lib/db.js && node --check lib/auth.js && node --check lib/auth-routes.js && node --check lib/guard.js && node --check lib/report.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.5"
+  }
+}

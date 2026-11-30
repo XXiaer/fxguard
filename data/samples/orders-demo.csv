@@ -1,0 +1,13 @@
+order_id,currency,amount,direction,settle_date,method,hedged,hedged_amount
+SO-1001,USD,320000.00,receivable,2026-11-15,T/T,false,0
+SO-1002,USD,180000.00,receivable,2026-12-20,L/C,true,60000
+SO-1003,EUR,150000.00,receivable,2026-11-30,T/T,false,0
+SO-1004,EUR,90000.00,receivable,2027-01-15,T/T,false,0
+SO-1005,JPY,24000000.00,receivable,2026-12-10,T/T,false,0
+SO-1006,USD,240000.00,receivable,2027-02-28,O/A,false,0
+PO-2001,USD,120000.00,payable,2026-11-25,T/T,false,0
+PO-2002,EUR,40000.00,payable,2026-12-05,T/T,false,0
+SO-1007,USD,260000.00,receivable,2026-11-05,D/P,true,100000
+SO-1008,GBP,60000.00,receivable,2026-12-31,T/T,false,0
+SO-1009,USD,95000.00,receivable,2027-01-31,T/T,false,0
+SO-1010,GBP,35000.00,receivable,2027-03-15,T/T,false,0

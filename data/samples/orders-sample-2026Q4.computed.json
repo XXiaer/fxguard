@@ -1,0 +1,574 @@
+{
+  "orders": [
+    {
+      "orderId": "SO-2601",
+      "currency": "USD",
+      "amount": 420000,
+      "direction": "receivable",
+      "settleDate": "2026-12-15",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2602",
+      "currency": "USD",
+      "amount": 180000,
+      "direction": "receivable",
+      "settleDate": "2027-01-20",
+      "method": "L/C",
+      "hedged": true,
+      "hedgedAmount": 50000
+    },
+    {
+      "orderId": "SO-2603",
+      "currency": "EUR",
+      "amount": 260000,
+      "direction": "receivable",
+      "settleDate": "2026-12-28",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2604",
+      "currency": "EUR",
+      "amount": 95000,
+      "direction": "receivable",
+      "settleDate": "2027-02-10",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2605",
+      "currency": "JPY",
+      "amount": 38000000,
+      "direction": "receivable",
+      "settleDate": "2027-01-15",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2606",
+      "currency": "GBP",
+      "amount": 120000,
+      "direction": "receivable",
+      "settleDate": "2027-03-05",
+      "method": "L/C",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2607",
+      "currency": "AUD",
+      "amount": 88000,
+      "direction": "receivable",
+      "settleDate": "2027-02-25",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2608",
+      "currency": "USD",
+      "amount": 150000,
+      "direction": "receivable",
+      "settleDate": "2027-04-18",
+      "method": "O/A",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2609",
+      "currency": "EUR",
+      "amount": 60000,
+      "direction": "receivable",
+      "settleDate": "2027-05-12",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2610",
+      "currency": "GBP",
+      "amount": 45000,
+      "direction": "receivable",
+      "settleDate": "2026-12-30",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "SO-2611",
+      "currency": "USD",
+      "amount": 300000,
+      "direction": "receivable",
+      "settleDate": "2027-03-31",
+      "method": "L/C",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "PO-2601",
+      "currency": "USD",
+      "amount": 95000,
+      "direction": "payable",
+      "settleDate": "2026-12-05",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "PO-2602",
+      "currency": "JPY",
+      "amount": 12000000,
+      "direction": "payable",
+      "settleDate": "2027-01-10",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    },
+    {
+      "orderId": "PO-2603",
+      "currency": "EUR",
+      "amount": 35000,
+      "direction": "payable",
+      "settleDate": "2027-03-20",
+      "method": "T/T",
+      "hedged": false,
+      "hedgedAmount": 0
+    }
+  ],
+  "exposure": {
+    "byCurrency": [
+      {
+        "currency": "USD",
+        "receivable": 1050000,
+        "payable": 95000,
+        "hedged": 50000,
+        "net": 905000,
+        "fxRate": 6.65635,
+        "cnyValue": 6023996.75
+      },
+      {
+        "currency": "EUR",
+        "receivable": 415000,
+        "payable": 35000,
+        "hedged": 0,
+        "net": 380000,
+        "fxRate": 7.42968,
+        "cnyValue": 2823278.4
+      },
+      {
+        "currency": "GBP",
+        "receivable": 165000,
+        "payable": 0,
+        "hedged": 0,
+        "net": 165000,
+        "fxRate": 8.91183,
+        "cnyValue": 1470451.95
+      },
+      {
+        "currency": "JPY",
+        "receivable": 38000000,
+        "payable": 12000000,
+        "hedged": 0,
+        "net": 26000000,
+        "fxRate": 0.04224,
+        "cnyValue": 1098240
+      },
+      {
+        "currency": "AUD",
+        "receivable": 88000,
+        "payable": 0,
+        "hedged": 0,
+        "net": 88000,
+        "fxRate": 4.68054,
+        "cnyValue": 411887.52
+      }
+    ],
+    "byMonth": [
+      {
+        "month": "2026-12",
+        "detail": {
+          "USD": 325000,
+          "EUR": 260000,
+          "GBP": 45000
+        }
+      },
+      {
+        "month": "2027-01",
+        "detail": {
+          "USD": 130000,
+          "JPY": 26000000
+        }
+      },
+      {
+        "month": "2027-02",
+        "detail": {
+          "EUR": 95000,
+          "AUD": 88000
+        }
+      },
+      {
+        "month": "2027-03",
+        "detail": {
+          "GBP": 120000,
+          "USD": 300000,
+          "EUR": -35000
+        }
+      },
+      {
+        "month": "2027-04",
+        "detail": {
+          "USD": 150000
+        }
+      },
+      {
+        "month": "2027-05",
+        "detail": {
+          "EUR": 60000
+        }
+      }
+    ],
+    "totalNetCny": 11827854.62,
+    "concentration": 0.51,
+    "topCurrency": "USD",
+    "missingRate": [],
+    "naturalOffset": [
+      {
+        "currency": "USD",
+        "receivable": 1050000,
+        "payable": 95000,
+        "hedged": 50000,
+        "net": 905000,
+        "fxRate": 6.65635,
+        "cnyValue": 6023996.75
+      },
+      {
+        "currency": "EUR",
+        "receivable": 415000,
+        "payable": 35000,
+        "hedged": 0,
+        "net": 380000,
+        "fxRate": 7.42968,
+        "cnyValue": 2823278.4
+      },
+      {
+        "currency": "JPY",
+        "receivable": 38000000,
+        "payable": 12000000,
+        "hedged": 0,
+        "net": 26000000,
+        "fxRate": 0.04224,
+        "cnyValue": 1098240
+      }
+    ],
+    "citations": [
+      "KB1-004",
+      "KB1-003"
+    ]
+  },
+  "scenarios": {
+    "scenarios": [
+      {
+        "key": "depreciation",
+        "name": "人民币贬值",
+        "prob": 0.21,
+        "probPct": 21,
+        "shiftPct": 0.016,
+        "impactAmount": 189245.67,
+        "direction": "利好",
+        "impact": "出口收汇折人民币增加，对本年度利润利好。",
+        "drivers": [
+          {
+            "factor": "外部利差变化",
+            "source": "market_data.rates_history"
+          },
+          {
+            "factor": "企业结汇行为",
+            "source": "KB1-001"
+          }
+        ],
+        "triggers": [
+          "关键通胀数据高于预期",
+          "外部利率上行"
+        ]
+      },
+      {
+        "key": "range",
+        "name": "区间震荡",
+        "prob": 0.5,
+        "probPct": 50,
+        "shiftPct": 0,
+        "impactAmount": 0,
+        "direction": "中性",
+        "impact": "对现金流影响有限，主要影响报价时的汇率假设。",
+        "drivers": [
+          {
+            "factor": "政策维稳导向",
+            "source": "KB1-001"
+          },
+          {
+            "factor": "季节性结汇",
+            "source": "market_data.events"
+          }
+        ],
+        "triggers": [
+          "区间上下沿反复波动"
+        ]
+      },
+      {
+        "key": "appreciation",
+        "name": "人民币升值",
+        "prob": 0.29,
+        "probPct": 29,
+        "shiftPct": -0.016,
+        "impactAmount": -189245.67,
+        "direction": "不利",
+        "impact": "出口收汇折人民币减少，压缩毛利空间，需关注 USD 订单。",
+        "drivers": [
+          {
+            "factor": "贸易顺差",
+            "source": "market_data.rates_history"
+          },
+          {
+            "factor": "资本流入",
+            "source": "market_data.events"
+          }
+        ],
+        "triggers": [
+          "外部环境显著改善"
+        ]
+      }
+    ],
+    "probSum": 1,
+    "signals": [
+      {
+        "factor": "基准先验",
+        "value": "贬 25 / 震 50 / 升 25",
+        "kind": "prior",
+        "weight": 0,
+        "effect": "多数时段汇率窄幅波动，震荡情景作为结构基准"
+      },
+      {
+        "factor": "历史波动率",
+        "value": "2.09%（年化）",
+        "kind": "sensitivity",
+        "effect": "按 3 个月折算 σ≈1.04%，用于推导情景位移幅度",
+        "weight": 0.021
+      },
+      {
+        "factor": "趋势偏离（MA60）",
+        "value": "-4 pt",
+        "kind": "probability",
+        "effect": "最新价在 MA60 下方，小幅上调升值情景（弱信号，非预测）",
+        "weight": -0.04
+      },
+      {
+        "factor": "风险偏好",
+        "value": "中性型",
+        "kind": "probability",
+        "effect": "中性偏好，沿用基准先验",
+        "weight": 0
+      },
+      {
+        "factor": "币种集中度",
+        "value": "51%",
+        "kind": "sensitivity",
+        "effect": "决定单一币种波动对整体敞口的放大倍数，不改变概率",
+        "weight": 0.51
+      },
+      {
+        "factor": "近端敞口占比",
+        "value": "64%",
+        "kind": "sensitivity",
+        "effect": "决定 3 个月内到期部分的暴露程度，不改变概率",
+        "weight": 0.641
+      },
+      {
+        "factor": "已锁汇比例",
+        "value": "0%",
+        "kind": "sensitivity",
+        "effect": "已锁定部分对冲掉一部分敏感度，剩余敞口才受汇率影响",
+        "weight": 0.001
+      }
+    ],
+    "netDirection": 1,
+    "netDirectionLabel": "净收汇",
+    "expectedImpact": -15139.65,
+    "downRisk": -54881.24,
+    "upRisk": 39741.59,
+    "worst": {
+      "key": "appreciation",
+      "name": "人民币升值",
+      "prob": 0.29,
+      "probPct": 29,
+      "shiftPct": -0.016,
+      "impactAmount": -189245.67,
+      "direction": "不利",
+      "impact": "出口收汇折人民币减少，压缩毛利空间，需关注 USD 订单。",
+      "drivers": [
+        {
+          "factor": "贸易顺差",
+          "source": "market_data.rates_history"
+        },
+        {
+          "factor": "资本流入",
+          "source": "market_data.events"
+        }
+      ],
+      "triggers": [
+        "外部环境显著改善"
+      ]
+    },
+    "best": {
+      "key": "depreciation",
+      "name": "人民币贬值",
+      "prob": 0.21,
+      "probPct": 21,
+      "shiftPct": 0.016,
+      "impactAmount": 189245.67,
+      "direction": "利好",
+      "impact": "出口收汇折人民币增加，对本年度利润利好。",
+      "drivers": [
+        {
+          "factor": "外部利差变化",
+          "source": "market_data.rates_history"
+        },
+        {
+          "factor": "企业结汇行为",
+          "source": "KB1-001"
+        }
+      ],
+      "triggers": [
+        "关键通胀数据高于预期",
+        "外部利率上行"
+      ]
+    },
+    "sensitivity": {
+      "perPercent": 118278.55,
+      "level": "中",
+      "concentration": 0.51,
+      "nearRatio": 0.641,
+      "lockedRatio": 0.001,
+      "note": "汇率每变动 1%，净敞口折人民币影响约 11.83 万元；已锁汇 0%，该部分敏感度已被对冲。"
+    },
+    "shiftPct": 0.016,
+    "marketRef": {
+      "last": 6.65635,
+      "ma60": 6.6978,
+      "volAnnual": 2.09,
+      "sigma": 1.04,
+      "asOf": "2026-10-31",
+      "sourceLabel": "Twelve Data (real daily close)"
+    },
+    "eventRisk": [
+      "主要经济体议息会议临近，波动可能放大"
+    ],
+    "dataNote": "概率 = 结构化先验 + MA60 趋势弱信号 + 偏好修正，非预测模型输出；位移幅度 ±1.6% 由 3 个月历史波动率推导（年化波动率 2.09%）。数据源：Twelve Data (real daily close)，截至 2026-10-31。",
+    "citations": [
+      "KB1-001",
+      "KB1-003",
+      "KB1-005"
+    ]
+  },
+  "proposal": {
+    "hedges": [
+      {
+        "tool": "远期结售汇",
+        "kbRef": "KB2-001",
+        "scope": "USD 近端确定收汇（2026-12 至 2027-02，约 650.53 万元）",
+        "ratio": 0.55,
+        "tenor": "2026-12 至 2027-02",
+        "costRange": "远期点差约 0.33–1.95 万元（按名义金额 0.05%–0.3% 估算，实际以银行询价为准）",
+        "rationale": "金额与日期相对确定，用远期锁定这部分成本；比例由近端占比 64% 与集中度 51% 推得（KB2-001、KB2-010）"
+      },
+      {
+        "tool": "买入期权",
+        "kbRef": "KB2-002",
+        "scope": "USD 远端待定订单（2027-03 至 2027-05，约 236.56 万元）",
+        "ratio": 0.2,
+        "tenor": "2027-03 至 2027-05",
+        "costRange": "期权费约 3.55–5.91 万元（名义金额 1.5%–2.5%，实际以银行报价为准）",
+        "rationale": "远端占比 36%，订单尚有不确定性，用期权保底同时保留弹性（KB2-002）"
+      }
+    ],
+    "totalRatio": 0.75,
+    "lowNotional": false,
+    "unhedged": {
+      "ratio": 0.25,
+      "reason": "保留 25% 不锁：一部分是与同币种应付自然对冲，另一部分是远端订单尚未确定；全额锁死会失去报价调整空间"
+    },
+    "naturalOffset": [
+      {
+        "currency": "USD",
+        "payable": 95000,
+        "note": "同币种应付已在敞口测算阶段自然抵消，不重复计入比例（KB2-006）"
+      },
+      {
+        "currency": "EUR",
+        "payable": 35000,
+        "note": "同币种应付已在敞口测算阶段自然抵消，不重复计入比例（KB2-006）"
+      },
+      {
+        "currency": "JPY",
+        "payable": 12000000,
+        "note": "同币种应付已在敞口测算阶段自然抵消，不重复计入比例（KB2-006）"
+      }
+    ],
+    "creditNote": "远期与期权将占用银行授信，需确认额度覆盖约 887.09 万元等值规模（KB2-012）。期权费为确定性支出，合计约 4.73 万元（区间中值）。",
+    "tradeoffs": [
+      "期权费 3.55–5.91 万元是已确定的现金支出，需要和这部分订单本身的毛利率比一比",
+      "远期锁定的 55% 放弃了这部分的有利波动，换来的是成本确定"
+    ],
+    "tenor": [
+      {
+        "month": "2026-12",
+        "cny": 4496062.9,
+        "near": true
+      },
+      {
+        "month": "2027-01",
+        "cny": 1963565.5,
+        "near": true
+      },
+      {
+        "month": "2027-02",
+        "cny": 1117707.12,
+        "near": true
+      },
+      {
+        "month": "2027-03",
+        "cny": 2806285.8,
+        "near": false
+      },
+      {
+        "month": "2027-04",
+        "cny": 998452.5,
+        "near": false
+      },
+      {
+        "month": "2027-05",
+        "cny": 445780.8,
+        "near": false
+      }
+    ],
+    "lockedRatio": 0.001,
+    "nearRatio": 0.641,
+    "drivers": {
+      "concentration": 0.51,
+      "nearRatio": 0.641,
+      "lockedRatio": 0.001
+    },
+    "citations": [
+      "KB2-001",
+      "KB2-002",
+      "KB2-010",
+      "KB2-012",
+      "KB1-005"
+    ]
+  }
+}

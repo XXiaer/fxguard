@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FxGuard 汇盾 · 中小企业汇率风险中性管理</title>
+<meta name="description" content="算清外币敞口，推演三种情景，给出套保结构，并用八条规则拦下不合规的提问。">
+<link rel="icon" type="image/png" href="assets/fx-coin-64.png">
+<style>
+:root {
+  --base: #fff;
+  --ink: #191b20;
+  --ink-2: #505760;
+  --ink-3: #616977;
+  --ink-4: #707987;
+  --hair: #e7e9ee;
+  --hair-2: #d6dbe3;
+
+  --btn: #245dbe;
+  --btn-hover: #194eaa;
+  --btn-ink: #fff;
+
+  --accent: #245dbe;
+  --accent-wash: #ebf2fd;
+  --accent-line: #c6d8f6;
+  --danger: #a62725;
+  --danger-wash: #fff1ef;
+
+  --glass: #fff;
+  --field: #fff;
+  --field-line: #cdd3dd;
+  --scrim: rgba(19, 28, 43, .33);
+  --top-bg: rgba(255, 255, 255, .88);
+  --wash-02: #f8f9fb;
+  --wash-04: #f4f6f9;
+  --wash-06: #f0f3f8;
+  --wash-07: #edf0f5;
+  --wash-08: #e9edf3;
+  --stage: #e6edf7;
+  --stage-top: #f5f7fb;
+  --shadow-shot: 0 24px 76px rgba(26, 46, 74, .15);
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --wrap: 1320px;
+  --gutter: clamp(20px, 4vw, 44px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { overflow-x: clip; scroll-behavior: smooth; }
+body {
+  overflow-x: clip;
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--base);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+html.locked, body.locked { overflow: hidden; }
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- 顶栏 ---------- */
+.top {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--top-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid var(--hair);
+}
+.top-in {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  width: 100%; max-width: var(--wrap); margin: 0 auto;
+  height: 56px; padding: 0 var(--gutter);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 26px; height: 26px; display: block; object-fit: contain; }
+.brand b { font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; }
+.brand span { font-size: 13px; color: var(--ink-3); }
+
+.nav { display: flex; align-items: center; gap: 32px; }
+.nav a { font-size: 13.5px; color: var(--ink-2); transition: color .16s var(--ease); }
+.nav a:hover { color: var(--ink); }
+@media (max-width: 860px) { .nav a { display: none; } }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  appearance: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 42px; padding: 0 24px;
+  border-radius: 999px; border: 1px solid transparent;
+  font-family: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer;
+  transition: background .16s var(--ease), border-color .16s var(--ease), color .16s var(--ease);
+}
+.btn:active { transform: translateY(.5px); }
+.btn.solid { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+.btn.solid:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
+.btn.line { background: transparent; color: var(--ink); border-color: var(--hair-2); }
+.btn.line:hover { background: var(--wash-06); border-color: var(--ink-3); }
+.btn.slim { height: 34px; padding: 0 16px; font-size: 13px; }
+
+/* ---------- 版心 ---------- */
+.wrap {
+  position: relative; z-index: 1;
+  width: 100%; max-width: var(--wrap); margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ---------- 首屏 ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding-top: clamp(58px, 7vw, 100px);
+}
+
+.hero-flow {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--gutter)) auto;
+  height: clamp(330px, 39vw, 550px);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 14%, #000 63%, transparent 98%),
+              linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+
+.hero-flow::before,
+.hero-flow::after {
+  content: "";
+  position: absolute;
+  inset: 0 -5%;
+  background: url("assets/hero-flow.svg") center / cover no-repeat;
+  animation: flow-drift 18s ease-in-out infinite alternate;
+}
+
+.hero-flow::after {
+  opacity: .44;
+  animation: flow-return 23s ease-in-out infinite alternate;
+}
+
+@keyframes flow-drift {
+  from { transform: translate3d(-2%, 5%, 0) scale(1.04); }
+  to { transform: translate3d(2%, -5%, 0) scale(1.13); }
+}
+
+@keyframes flow-return {
+  from { transform: scale(-1.12, 1.08) translate3d(-2%, -6%, 0); }
+  to { transform: scale(-1.05, 1) translate3d(2%, 4%, 0); }
+}
+
+.hero-label, .band-head .band-label {
+  margin: 0 0 18px;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hero h1 {
+  margin: 0;
+  max-width: 14em;
+  font-size: clamp(37px, 5.6vw, 80px);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.hero .lede {
+  margin: 20px auto 0;
+  max-width: 35em;
+  font-size: clamp(16px, 1.6vw, 21px);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.hero-actions { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 26px; }
+
+.text-link {
+  font-size: 14px;
+  color: var(--accent);
+}
+.text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.product-stage {
+  margin: clamp(36px, 4vw, 60px) 0 0;
+  padding: clamp(14px, 5vw, 68px);
+  border-radius: clamp(16px, 2vw, 30px);
+  background: linear-gradient(155deg, var(--stage-top), var(--stage));
+}
+
+/* 产品实图 */
+.shot { margin: 0; }
+.shot img {
+  display: block; width: 100%; height: auto;
+}
+.hero .shot {
+  max-width: 1000px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--hair-2);
+  border-radius: 16px;
+  background: var(--glass);
+  box-shadow: var(--shadow-shot);
+}
+
+/* ---------- 区块 ---------- */
+.band { padding: clamp(56px, 7vw, 94px) 0 0; scroll-margin-top: 24px; }
+
+#gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: start;
+}
+#gate .rules { margin-top: 0; }
+
+.band-head { max-width: 100%; }
+.band-head h2 {
+  margin: 0;
+  max-width: 17em;
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -.035em;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.band-head p:not(.band-label) {
+  margin: 16px 0 0;
+  max-width: 40em;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+/* 三步：编号在顶，一条细线开场 */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 48px;
+  margin-top: 44px;
+  border-top: 1px solid var(--hair);
+}
+.step { padding-top: 20px; }
+.step .n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.step h3 { display: flex; flex-direction: column; gap: 12px; margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.step p { margin: 0; font-size: 14px; line-height: 1.78; color: var(--ink-2); }
+
+/* 八条规则：两列清单，细线分行 */
+.rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+  margin-top: 40px;
+  border-top: 1px solid var(--hair);
+}
+.rule { display: flex; align-items: baseline; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
+.rule span { flex: 0 0 auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-4); }
+.rule p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+
+/* 建议书：左说明，右实图 */
+.report-band {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 48px;
+  align-items: center;
+  padding: clamp(24px, 5vw, 68px);
+  border-radius: clamp(16px, 2vw, 30px);
+  background: var(--wash-04);
+  margin-top: 44px;
+}
+.report-band .shot { margin: 0; }
+.report-band .shot img { border-radius: 10px; box-shadow: var(--shadow-shot); }
+
+/* 三条原则：纯排版，无线无框 */
+.claims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 44px;
+}
+.claim h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.claim p { margin: 0; font-size: 14px; line-height: 1.8; color: var(--ink-2); }
+
+/* ---------- 页脚 ---------- */
+.foot {
+  position: relative; z-index: 1;
+  margin-top: clamp(80px, 10vw, 128px);
+  border-top: 1px solid var(--hair);
+}
+.foot-in {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 32px;
+  flex-wrap: wrap;
+  width: 100%; max-width: var(--wrap); margin: 0 auto;
+  padding: 32px var(--gutter) 48px;
+}
+.foot p { margin: 0; max-width: 56em; font-size: 11.5px; line-height: 1.8; color: var(--ink-3); }
+.foot .mark { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); }
+.foot .mark img { width: 20px; height: 20px; object-fit: contain; display: block; }
+
+/* ---------- 抽屉 ---------- */
+.scrim {
+  position: fixed; inset: 0; z-index: 40;
+  background: var(--scrim);
+  opacity: 0; visibility: hidden;
+  transition: opacity .22s var(--ease), visibility .22s;
+}
+.drawer {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  padding: 16px;
+  visibility: hidden; pointer-events: none;
+}
+.drawer-panel {
+  position: relative;
+  max-height: 100%; width: min(460px, 100%);
+  display: flex; flex-direction: column;
+  background: var(--glass);
+  border: 1px solid var(--hair-2);
+  border-radius: 24px;
+  box-shadow: var(--shadow-shot);
+  transform: translateY(12px);
+  opacity: 0;
+  transition: transform .22s var(--ease), opacity .22s var(--ease);
+  overflow-y: auto;
+  padding: 28px 32px;
+}
+body.drawer-open .scrim { opacity: 1; visibility: visible; }
+body.drawer-open .drawer { visibility: visible; }
+body.drawer-open .drawer-panel { transform: none; opacity: 1; pointer-events: auto; }
+
+.drawer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.drawer-top .t { flex: 1; font-size: 23px; font-weight: 650; letter-spacing: -.025em; color: var(--ink); }
+.drawer-close {
+  appearance: none; width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border: 1px solid var(--hair-2); border-radius: 999px;
+  background: transparent; color: var(--ink-2);
+  font-family: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.drawer-close:hover { background: var(--wash-07); color: var(--ink); }
+
+.panel-head {
+  display: flex; gap: 4px;
+  background: var(--wash-04);
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  padding: 4px; margin-bottom: 20px;
+}
+.panel-head button {
+  flex: 1; appearance: none; border: 0; background: transparent;
+  border-radius: 7px; padding: 8px 0;
+  font-family: inherit; font-size: 13px; font-weight: 500;
+  color: var(--ink-3); cursor: pointer;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.panel-head button.on { background: var(--accent-wash); color: var(--accent); }
+.panel-head button:hover { color: var(--ink-2); }
+
+.field { margin-bottom: 16px; min-width: 0; }
+.field label { display: block; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+.field input {
+  width: 100%; height: 46px; padding: 0 16px;
+  border: 1px solid var(--field-line); border-radius: 10px;
+  background: var(--field); color: var(--ink);
+  font-family: inherit; font-size: 14.5px;
+  transition: border-color .16s var(--ease), background .16s var(--ease);
+}
+.field input::placeholder { color: var(--ink-4); }
+.field input:hover { background: var(--wash-07); border-color: var(--ink-3); }
+.field input:focus { background: var(--wash-07); }
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.field input:disabled { background: var(--wash-02); border-color: var(--hair); color: var(--ink-4); cursor: not-allowed; }
+.field .hint { font-size: 11.5px; color: var(--ink-4); margin: 8px 0 0; line-height: 1.55; }
+
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 420px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+
+.roles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 16px; }
+.roles button {
+  appearance: none; text-align: left;
+  background: transparent; border: 1px solid var(--field-line);
+  border-radius: 10px; padding: 12px 16px;
+  cursor: pointer; font-family: inherit;
+  transition: border-color .16s var(--ease), background .16s var(--ease);
+}
+.roles button b { display: block; font-size: 13.5px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.roles button small { display: block; font-size: 11.5px; color: var(--ink-3); line-height: 1.45; }
+.roles button:hover { background: var(--wash-04); }
+.roles button.on { border-color: var(--accent); background: var(--accent-wash); }
+.roles button.on small { color: var(--ink-2); }
+
+.submit {
+  width: 100%; height: 46px; margin-top: 8px;
+  border: 1px solid var(--btn); border-radius: 999px;
+  background: var(--btn); color: var(--btn-ink);
+  font-family: inherit; font-size: 14.5px; font-weight: 600;
+  cursor: pointer;
+  transition: background .16s var(--ease), border-color .16s var(--ease);
+}
+.submit:hover:not(:disabled) { background: var(--btn-hover); border-color: var(--btn-hover); }
+.submit:disabled { background: var(--wash-08); border-color: var(--hair-2); color: var(--ink-3); cursor: not-allowed; }
+
+.msg { margin-top: 12px; font-size: 12.5px; line-height: 1.6; padding: 8px 12px; border-radius: 9px; display: none; }
+.msg.err { display: block; background: var(--danger-wash); color: var(--danger); border: 1px solid var(--danger-wash); }
+.msg.ok { display: block; background: var(--accent-wash); color: var(--ink); border: 1px solid var(--accent-line); }
+
+.panel-foot {
+  margin-top: 24px; padding-top: 16px;
+  border-top: 1px solid var(--hair);
+  font-size: 11.5px; line-height: 1.65; color: var(--ink-4);
+}
+
+.hide { display: none !important; }
+.form-in { animation: fadeUp .22s var(--ease) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  #gate { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 0; }
+  .step { padding: 20px 0; border-top: 1px solid var(--hair); }
+  .rules { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .report-band { grid-template-columns: minmax(0, 1fr); }
+  .claims { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+
+@media (max-width: 560px) {
+  .hero-flow { opacity: .75; }
+  .hero .shot { border-radius: 10px; }
+  .hero .shot img { height: 190px; object-fit: cover; object-position: left center; }
+  .hero-actions { gap: 20px; }
+  .drawer-panel { padding: 20px 20px 24px; }
+  .foot-in { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-flow::before, .hero-flow::after { animation: none; }
+  .hero-flow::after { transform: scaleX(-1); }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/login.html" aria-label="FxGuard 汇盾">
+      <img src="assets/fx-coin.png" width="26" height="26" alt="" decoding="async">
+      <b>FxGuard</b>
+      <span>汇盾</span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#how">分析流程</a>
+      <a href="#gate">合规检查</a>
+      <a href="#report">建议书</a>
+      <button class="btn line slim" type="button" data-open="login">登录</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-flow" aria-hidden="true"></div>
+    <div>
+      <p class="hero-label">外贸企业汇率风险管理</p>
+      <h1>看清汇率风险</h1>
+      <p class="lede">归集外币应收应付，算清每个月的净敞口，再评估汇率变化对现金流的影响。</p>
+      <div class="hero-actions">
+        <button class="btn solid" type="button" data-open="register">开始使用</button>
+        <a class="text-link" href="#how">了解工作流程 <span aria-hidden="true">›</span></a>
+      </div>
+    </div>
+
+    <div class="product-stage">
+      <figure class="shot">
+        <img src="assets/shot-console.webp" width="2006" height="1103"
+             alt="工作台预览，展示 USD/CNY 报价、K 线和币种列表" decoding="async">
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <div class="band-head">
+      <p class="band-label">分析流程</p>
+      <h2>从净敞口到套保组合</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3><span class="n">01</span>净敞口</h3>
+        <p>按币种和月份归集应收应付，扣掉已锁汇，折成人民币。每个月到期多少，都列出来。</p>
+      </div>
+      <div class="step">
+        <h3><span class="n">02</span>三种情形</h3>
+        <p>贬值、震荡、升值三种。每种带概率和触发条件。不给点位，也不给交易时点。</p>
+      </div>
+      <div class="step">
+        <h3><span class="n">03</span>套保组合</h3>
+        <p>远期和期权怎么配、配多少、多久，都写出来。哪一部分不建议锁，也写明原因。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="gate">
+    <div class="band-head">
+      <p class="band-label">合规检查</p>
+      <h2>每份报告都先经过八项检查</h2>
+      <p>触发规则时，工作台会指出原因。</p>
+    </div>
+    <div class="rules">
+      <div class="rule"><span>R1</span><p>套保比例不能超过净敞口</p></div>
+      <div class="rule"><span>R2</span><p>不报点位，不给目标价，不猜时点</p></div>
+      <div class="rule"><span>R3</span><p>不谈杠杆、保证金、交易通道</p></div>
+      <div class="rule"><span>R4</span><p>不许诺收益</p></div>
+      <div class="rule"><span>R5</span><p>每条结论都有出处</p></div>
+      <div class="rule"><span>R6</span><p>建议和风险偏好对得上</p></div>
+      <div class="rule"><span>R7</span><p>免责声明不能删，不能改</p></div>
+      <div class="rule"><span>R8</span><p>不代客操作，不教人绕申报</p></div>
+    </div>
+  </section>
+
+  <section class="band" id="report">
+    <div class="report-band">
+      <div class="band-head">
+        <p class="band-label">分析结果</p>
+        <h2>一页汇率风险建议书</h2>
+        <p>六个部分，每个数都能反算回上一张表。拿去和银行谈，或者签字存档。</p>
+      </div>
+      <figure class="shot">
+        <img src="assets/shot-report.webp" width="1393" height="1266"
+             alt="建议书：敞口概览与情景分析两段" decoding="async">
+      </figure>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="band-head">
+      <h2>缺数据，就标出来。</h2>
+      <p>数字要么有出处，要么标待补。</p>
+    </div>
+    <div class="claims">
+      <div class="claim">
+        <h3>数字要闭合</h3>
+        <p>分项加起来，要等于合计。比例乘以净敞口，要等于金额。</p>
+      </div>
+      <div class="claim">
+        <h3>引用要可查</h3>
+        <p>每条结论带知识库编号。查不到就写待补，不编条目。</p>
+      </div>
+      <div class="claim">
+        <h3>不适用就标出来</h3>
+        <p>数据缺失就标不适用，写明原因。不假装判过。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p>本工具输出由 AI 辅助生成，仅用于企业内部汇率风险管理决策的参考与留痕，不构成投资建议、交易推荐或任何形式的收益承诺。不提供外汇交易通道，不代客操作，不涉及杠杆交易。</p>
+    <div class="mark"><img src="assets/fx-coin.png" alt="" aria-hidden="true">FxGuard 汇盾</div>
+  </div>
+</footer>
+
+<!-- 抽屉：登录 / 注册 -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-top">
+      <img src="assets/fx-coin.png" width="28" height="28" alt="">
+      <span class="t" id="drawerTitle">登录 FxGuard</span>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭">×</button>
+    </div>
+
+    <div class="panel-head" role="tablist" aria-label="登录或注册">
+      <button id="tabLogin" role="tab" aria-selected="true" class="on" type="button">登录</button>
+      <button id="tabReg" role="tab" aria-selected="false" type="button">注册</button>
+    </div>
+
+    <form id="formLogin" class="form-in" novalidate>
+      <div class="field">
+        <label for="loginEmail">邮箱</label>
+        <input id="loginEmail" type="email" autocomplete="username" placeholder="you@company.com" required>
+      </div>
+      <div class="field">
+        <label for="loginPwd">密码</label>
+        <input id="loginPwd" type="password" autocomplete="current-password" placeholder="至少 10 位" required>
+      </div>
+      <button class="submit" type="submit">登录</button>
+      <div class="msg" id="loginMsg" role="status" aria-live="polite"></div>
+    </form>
+
+    <form id="formReg" class="hide" novalidate>
+      <div class="roles" role="radiogroup" aria-label="账号类型">
+        <button type="button" data-role="personal" class="on" role="radio" aria-checked="true">
+          <b>个人</b><small>记录仅本人可见</small>
+        </button>
+        <button type="button" data-role="enterprise" role="radio" aria-checked="false">
+          <b>企业</b><small>同企业成员共享</small>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="regEmail">邮箱</label>
+        <input id="regEmail" type="email" autocomplete="username" placeholder="you@company.com" required>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="regPwd">密码</label>
+          <input id="regPwd" type="password" autocomplete="new-password" placeholder="至少 10 位" required>
+        </div>
+        <div class="field">
+          <label for="regPwd2">确认密码</label>
+          <input id="regPwd2" type="password" autocomplete="new-password" placeholder="再输一次" required>
+        </div>
+      </div>
+
+      <div id="personalFields">
+        <div class="row2">
+          <div class="field">
+            <label for="regName">姓名</label>
+            <input id="regName" placeholder="张三">
+          </div>
+          <div class="field">
+            <label for="regPhone">手机号</label>
+            <input id="regPhone" inputmode="numeric" placeholder="选填">
+          </div>
+        </div>
+      </div>
+
+      <div id="enterpriseFields" class="hide">
+        <div class="field">
+          <label for="regCompany">企业名称</label>
+          <input id="regCompany" placeholder="重庆某某贸易有限公司">
+        </div>
+        <div class="field">
+          <label for="regCredit">统一社会信用代码</label>
+          <input id="regCredit" placeholder="91500000XXXXXXXXXX" style="text-transform:uppercase">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="regContact">联系人</label>
+            <input id="regContact" placeholder="张三">
+          </div>
+          <div class="field">
+            <label for="regPhone2">手机号</label>
+            <input id="regPhone2" inputmode="numeric" placeholder="选填">
+          </div>
+        </div>
+        <div class="field">
+          <label for="regInvite">企业邀请码（已有企业时填写）</label>
+          <input id="regInvite" placeholder="选填，由企业管理员提供" style="text-transform:uppercase" autocomplete="off">
+        </div>
+        <p class="hint">首位注册该信用代码的人成为企业管理员；同事加入请填写管理员提供的邀请码，<b>不能</b>再用同一信用代码另开一个账号。</p>
+      </div>
+
+      <button class="submit" type="submit">注册并登录</button>
+      <div class="msg" id="regMsg" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="panel-foot">本工具不提供外汇交易通道，不代客操作，不涉及杠杆交易。</div>
+  </div>
+</aside>
+
+<script>
+(function () {
+  var role = 'personal';
+  function $(id) { return document.getElementById(id); }
+  function show(el, text, kind) { el.className = 'msg ' + (kind || 'err'); el.textContent = text; }
+  function hide(el) { el.className = 'msg'; el.textContent = ''; }
+
+  /* ---- 抽屉 ---- */
+  var scrim = $('scrim'), drawer = $('drawer');
+  var background = document.querySelectorAll('.top, main, .foot');
+  var drawerTrigger = null;
+
+  function switchTab(which) {
+    var isReg = which === 'register';
+    $('drawerTitle').textContent = isReg ? '注册 FxGuard' : '登录 FxGuard';
+    $('tabReg').classList.toggle('on', isReg);
+    $('tabLogin').classList.toggle('on', !isReg);
+    $('tabReg').setAttribute('aria-selected', isReg ? 'true' : 'false');
+    $('tabLogin').setAttribute('aria-selected', isReg ? 'false' : 'true');
+    $('formReg').classList.toggle('hide', !isReg);
+    $('formLogin').classList.toggle('hide', isReg);
+    $('formReg').classList.toggle('form-in', isReg);
+    $('formLogin').classList.toggle('form-in', !isReg);
+  }
+
+  function openDrawer(which, trigger) {
+    drawerTrigger = trigger || document.querySelector('[data-open="' + which + '"]');
+    switchTab(which || 'login');
+    scrim.hidden = false;
+    document.body.classList.add('drawer-open', 'locked');
+    document.documentElement.classList.add('locked');
+    drawer.setAttribute('aria-hidden', 'false');
+    var first = which === 'register' ? $('regEmail') : $('loginEmail');
+    first.focus({ preventScroll: true });
+    background.forEach(function (el) { el.inert = true; });
+  }
+
+  function closeDrawer() {
+    background.forEach(function (el) { el.inert = false; });
+    if (drawerTrigger) drawerTrigger.focus({ preventScroll: true });
+    document.body.classList.remove('drawer-open', 'locked');
+    document.documentElement.classList.remove('locked');
+    drawer.setAttribute('aria-hidden', 'true');
+    setTimeout(function () {
+      if (!document.body.classList.contains('drawer-open')) scrim.hidden = true;
+    }, 260);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (b) {
+    b.addEventListener('click', function () { openDrawer(b.getAttribute('data-open'), b); });
+  });
+  $('drawerClose').addEventListener('click', closeDrawer);
+  scrim.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (!document.body.classList.contains('drawer-open')) return;
+    if (e.key === 'Escape') closeDrawer();
+    if (e.key !== 'Tab') return;
+    var controls = Array.from(drawer.querySelectorAll('button:not(:disabled), input:not(:disabled)'))
+      .filter(function (el) { return el.getClientRects().length > 0; });
+    var edge = e.shiftKey ? controls[0] : controls[controls.length - 1];
+    if (document.activeElement === edge) {
+      e.preventDefault();
+      (e.shiftKey ? controls[controls.length - 1] : controls[0]).focus();
+    }
+  });
+
+  /* 支持 ?open=login / ?open=register 直接展开抽屉（便于分享与深链） */
+  var q = new URLSearchParams(location.search).get('open');
+  if (q === 'login' || q === 'register') openDrawer(q);
+
+  $('tabLogin').onclick = function () { switchTab('login'); };
+  $('tabReg').onclick = function () { switchTab('register'); };
+
+  Array.prototype.forEach.call(document.querySelectorAll('.roles button'), function (b) {
+    b.onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.roles button'), function (x) {
+        x.classList.remove('on'); x.setAttribute('aria-checked', 'false');
+      });
+      b.classList.add('on'); b.setAttribute('aria-checked', 'true');
+      role = b.getAttribute('data-role');
+      $('personalFields').classList.toggle('hide', role !== 'personal');
+      $('enterpriseFields').classList.toggle('hide', role !== 'enterprise');
+    };
+  });
+
+  function post(url, data) {
+    return fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data), credentials: 'same-origin'
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: '服务返回异常' }; });
+    });
+  }
+
+  $('formLogin').onsubmit = function (e) {
+    e.preventDefault();
+    var msg = $('loginMsg'), btn = this.querySelector('.submit');
+    hide(msg);
+    if (!$('loginEmail').value || !$('loginPwd').value) { show(msg, '请填写邮箱和密码'); return; }
+    btn.disabled = true; btn.textContent = '登录中…';
+    post('/api/auth/login', { email: $('loginEmail').value, password: $('loginPwd').value })
+      .then(function (d) {
+        if (d.ok) { location.href = '/'; return; }
+        show(msg, d.error || '登录失败');
+        btn.disabled = false; btn.textContent = '登录';
+      })
+      .catch(function () { show(msg, '网络异常，请重试'); btn.disabled = false; btn.textContent = '登录'; });
+  };
+
+  $('formReg').onsubmit = function (e) {
+    e.preventDefault();
+    var msg = $('regMsg'), btn = this.querySelector('.submit');
+    hide(msg);
+    if ($('regPwd').value !== $('regPwd2').value) { show(msg, '两次输入的密码不一致'); return; }
+    if (!$('regEmail').value || !$('regPwd').value) { show(msg, '请填写邮箱和密码'); return; }
+    if ($('regPwd').value.length < 10) { show(msg, '密码至少 10 位'); return; }
+
+    var payload = { role: role, email: $('regEmail').value, password: $('regPwd').value };
+    if (role === 'personal') {
+      payload.displayName = $('regName').value;
+      payload.phone = $('regPhone').value;
+    } else {
+      payload.companyName = $('regCompany').value;
+      payload.creditCode = ($('regCredit').value || '').trim().toUpperCase();
+      payload.displayName = $('regContact').value || $('regCompany').value;
+      payload.phone = $('regPhone2').value;
+      var inv = ($('regInvite') ? $('regInvite').value : '').trim().toUpperCase();
+      if (inv) payload.inviteCode = inv;
+    }
+
+    btn.disabled = true; btn.textContent = '注册中…';
+    post('/api/auth/register', payload)
+      .then(function (d) {
+        if (d.ok) { location.href = '/'; return; }
+        show(msg, d.error || '注册失败');
+        btn.disabled = false; btn.textContent = '注册并登录';
+      })
+      .catch(function () { show(msg, '网络异常，请重试'); btn.disabled = false; btn.textContent = '注册并登录'; });
+  };
+})();
+</script>
+</body>
+</html>

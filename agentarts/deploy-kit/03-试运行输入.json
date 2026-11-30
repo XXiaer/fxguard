@@ -1,0 +1,133 @@
+{
+  "_说明": "JPY/KRW 为每 1 单位报价（如 0.0422），与 01-敞口测算 提示词的输入示例一致；页面上标注的 100 单位报价是它的 100 倍。",
+  "_预期": "total_net_cny 约 877 万元，USD 为主导敞口",
+  "orders": [
+    {
+      "order_id": "SO-1001",
+      "currency": "USD",
+      "amount": 320000.0,
+      "direction": "receivable",
+      "settle_date": "2026-11-15",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "SO-1002",
+      "currency": "USD",
+      "amount": 180000.0,
+      "direction": "receivable",
+      "settle_date": "2026-12-20",
+      "method": "L/C",
+      "hedged": true,
+      "hedged_amount": 60000.0
+    },
+    {
+      "order_id": "SO-1003",
+      "currency": "EUR",
+      "amount": 150000.0,
+      "direction": "receivable",
+      "settle_date": "2026-11-30",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "SO-1004",
+      "currency": "EUR",
+      "amount": 90000.0,
+      "direction": "receivable",
+      "settle_date": "2027-01-15",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "SO-1005",
+      "currency": "JPY",
+      "amount": 24000000.0,
+      "direction": "receivable",
+      "settle_date": "2026-12-10",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "SO-1006",
+      "currency": "USD",
+      "amount": 240000.0,
+      "direction": "receivable",
+      "settle_date": "2027-02-28",
+      "method": "O/A",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "PO-2001",
+      "currency": "USD",
+      "amount": 120000.0,
+      "direction": "payable",
+      "settle_date": "2026-11-25",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "PO-2002",
+      "currency": "EUR",
+      "amount": 40000.0,
+      "direction": "payable",
+      "settle_date": "2026-12-05",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "SO-1007",
+      "currency": "USD",
+      "amount": 260000.0,
+      "direction": "receivable",
+      "settle_date": "2026-11-05",
+      "method": "D/P",
+      "hedged": true,
+      "hedged_amount": 100000.0
+    },
+    {
+      "order_id": "SO-1008",
+      "currency": "GBP",
+      "amount": 60000.0,
+      "direction": "receivable",
+      "settle_date": "2026-12-31",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "SO-1009",
+      "currency": "USD",
+      "amount": 95000.0,
+      "direction": "receivable",
+      "settle_date": "2027-01-31",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    },
+    {
+      "order_id": "SO-1010",
+      "currency": "GBP",
+      "amount": 35000.0,
+      "direction": "receivable",
+      "settle_date": "2027-03-15",
+      "method": "T/T",
+      "hedged": false,
+      "hedged_amount": 0.0
+    }
+  ],
+  "fx_rates": {
+    "USD": 6.65635,
+    "EUR": 7.42968,
+    "GBP": 8.91183,
+    "JPY": 0.04224
+  },
+  "as_of": "2026-10-31"
+}

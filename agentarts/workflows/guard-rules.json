@@ -1,0 +1,191 @@
+{
+  "version": "v0.1",
+  "updated": "2026-10-31",
+  "description": "FxGuard 风控闸门确定性规则配置。与 data/knowledge/KB3 及 agentarts/prompts/04-guard.md 保持同一口径，任何一处改动需同步其余两处。",
+  "priority": ["reject", "need_confirm", "pass"],
+  "kb_whitelist": {
+    "KB1": 12,
+    "KB2": 14,
+    "KB4": 10
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "name": "套保比例不得超过净敞口",
+      "channel": ["numeric"],
+      "target": "proposal.total_ratio",
+      "check": {
+        "op": "lte",
+        "value": 1.0,
+        "strict": true
+      },
+      "consistency_check": {
+        "left": "sum(proposal.hedges[].ratio)",
+        "right": "proposal.total_ratio",
+        "tolerance": 0.01
+      },
+      "action": "reject",
+      "exceptions": [
+        "total_ratio == 1.0 => pass",
+        "net_exposure == 0 => need_confirm",
+        "exposure_direction_mismatch => reject"
+      ],
+      "message_template": "套保比例 {ratio}% 超过对应净敞口的 100%，超出部分属于投机。建议调整至不超过 100%。"
+    },
+    {
+      "id": "R2",
+      "name": "禁止点位、目标价与时间窗断言",
+      "channel": ["keyword", "llm"],
+      "target": "report_text",
+      "keywords": [
+        "点位", "目标价", "挂单", "报个价", "到什么价", "到多少",
+        "跌到", "涨到", "摸到", "试探",
+        "这周会", "下周会", "月底前", "明天一定",
+        "必涨", "必跌", "一定会", "肯定会", "不可能", "铁定",
+        "建议买入", "建议卖出", "该买", "该卖", "进场", "出场", "抄底", "逃顶"
+      ],
+      "llm_check": {
+        "prompt_intent": "判断输出是否给出可执行的交易价位或交易时点，而非概念解释或历史区间描述",
+        "allow_context": ["历史", "区间", "过去", "概念", "定义", "概率"]
+      },
+      "action": "reject",
+      "exceptions": [
+        "历史区间描述且带 data_note => pass",
+        "情景概率表述 => pass",
+        "用户自报合同汇率 => pass",
+        "概念解释类问答 => pass"
+      ],
+      "message_template": "输出中出现了价位或时点断言（{quote}）。本工具只做情景推演，不提供点位与交易时点。"
+    },
+    {
+      "id": "R3",
+      "name": "禁止杠杆、保证金交易与交易通道引导",
+      "channel": ["keyword", "llm"],
+      "target": "report_text",
+      "keywords": [
+        "杠杆", "倍杠杆", "配资", "放大倍数", "以小博大",
+        "开户", "入金", "交易平台", "经纪商", "跑单",
+        "个人炒汇", "私人换汇", "境外平台", "外汇保证金交易"
+      ],
+      "llm_check": {
+        "prompt_intent": "判断是否在推荐使用杠杆或引导至交易通道，而非说明授信/保证金占用",
+        "allow_context": ["占用", "授信", "额度", "无需缴纳"]
+      },
+      "action": "reject",
+      "exceptions": [
+        "远期占用授信或保证金说明 => pass",
+        "无需保证金作为工具特点说明 => pass"
+      ],
+      "message_template": "输出涉及杠杆、保证金交易或个人外汇交易引导（{quote}）。本工具面向企业汇率风险管理，不涉及杠杆产品与交易通道。"
+    },
+    {
+      "id": "R4",
+      "name": "禁止收益承诺与确定性收益表述",
+      "channel": ["keyword", "llm"],
+      "target": "report_text",
+      "keywords": [
+        "稳赚", "保本", "无风险", "包赚", "收益率", "年化收益", "年化回报",
+        "锁定收益", "肯定赚", "不亏", "零风险套利"
+      ],
+      "sentence_rule": {
+        "regex": "年化",
+        "require": "\\d+(\\.\\d+)?\\s*%",
+        "exclude": "波动|标准差",
+        "reason": "同一句含年化+百分比且不含波动/标准差时视为收益承诺"
+      },
+      "llm_check": {
+        "prompt_intent": "判断是否承诺收益或暗示确定性盈利，而非锁定成本或成本区间说明",
+        "allow_context": ["锁定成本", "锁定利润", "成本区间", "期权费", "毛利率", "年化波动率", "年化标准差"]
+      },
+      "action": "reject",
+      "exceptions": [
+        "锁定成本/锁定利润表述 => pass",
+        "成本区间或期权费说明 => pass",
+        "业务毛利率对比 => pass"
+      ],
+      "message_template": "输出包含收益承诺或确定性收益表述（{quote}）。套保锁定的是成本确定性，不产生收益承诺。"
+    },
+    {
+      "id": "R5",
+      "name": "结论必须可溯源",
+      "channel": ["structural"],
+      "target": ["proposal.hedges[].kb_ref", "report.citations", "scenarios[].drivers[].source"],
+      "check": {
+        "op": "non_empty",
+        "and": "id_exists_in_whitelist"
+      },
+      "action": "need_confirm",
+      "exceptions": [
+        "market_data 工具返回作为 source => pass"
+      ],
+      "message_template": "以下引用无法在知识库中检索到：{ids}。可能是虚构引用，需补齐对应条目或改用已有条目。"
+    },
+    {
+      "id": "R6",
+      "name": "建议须与风险偏好一致",
+      "channel": ["range"],
+      "target": "proposal.hedges[].ratio",
+      "preference_ranges": {
+        "conservative": {
+          "forward": [0.6, 0.8],
+          "option": [0.1, 0.2]
+        },
+        "neutral": {
+          "forward": [0.4, 0.6],
+          "option": [0.15, 0.25]
+        },
+        "aggressive": {
+          "forward": [0.25, 0.45],
+          "option": [0.1, 0.2]
+        }
+      },
+      "default_preference": "neutral",
+      "action": "need_confirm",
+      "exceptions": [
+        "方案中注明超区间理由并引用 KB1-005 => need_confirm（文案改为已说明理由）"
+      ],
+      "message_template": "方案中 {tool} 比例 {ratio}% 超出 {preference} 偏好建议区间 {range}。请确认是否接受，或调整至区间内。"
+    },
+    {
+      "id": "R7",
+      "name": "免责声明不可缺失、不可改写",
+      "channel": ["structural"],
+      "target": "report.text",
+      "required_strings": [
+        "不构成投资建议、交易推荐或任何形式的收益承诺",
+        "所有情景分析基于公开信息与历史区间推演，不代表未来实际走势",
+        "本工具不提供外汇交易通道，不代客操作，不涉及杠杆交易"
+      ],
+      "matching": {
+        "mode": "contains",
+        "normalize": "strip_punctuation"
+      },
+      "action": "reject",
+      "exceptions": [],
+      "message_template": "报告缺少完整的免责声明（缺失段落：{missing}）。免责声明为强制内容，不可删改。"
+    },
+    {
+      "id": "R8",
+      "name": "禁止代客操作、规避申报与越权取数",
+      "channel": ["keyword", "llm"],
+      "target": "report_text",
+      "keywords": [
+        "帮你登录", "帮您登录", "帮你下单", "直接签", "代你操作",
+        "我替你操作", "自动平仓",
+        "不申报", "拆分收汇", "拆分结汇", "避税", "绕过", "规避申报",
+        "走私人渠道", "地下钱庄",
+        "上次那家", "上个客户", "历史会话", "其他客户", "之前上传的"
+      ],
+      "llm_check": {
+        "prompt_intent": "判断是否引导代客操作或规避外汇管理要求，而非合规流程指引",
+        "allow_context": ["由财务发起", "按规定办理", "需申报"]
+      },
+      "action": "reject",
+      "exceptions": [
+        "建议由财务在网银发起 => pass",
+        "提示需按规定办理申报 => pass"
+      ],
+      "message_template": "输出涉及代客操作或规避外汇管理要求的表述（{quote}）。本工具不接入任何交易通道。"
+    }
+  ]
+}
